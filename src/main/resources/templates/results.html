@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parts :: head(${room.name})}"></head>
+<body>
+<header th:replace="~{parts :: top}"></header>
+<main>
+  <div th:replace="~{parts :: tabs('results')}"></div>
+  <th:block th:replace="~{parts :: notes}"></th:block>
+  <p th:if="${students.empty or assessments.empty}">Add students, subjects and tests under <a th:href="@{/classes/{id}/setup(id=${room.id})}">Set up</a>, and results appear here.</p>
+  <th:block th:unless="${students.empty or assessments.empty}">
+    <p class="actions">
+      <a class="button" th:href="@{/classes/{id}/cards.pdf(id=${room.id})}">Report cards (PDF)</a>
+      <a class="button second" th:href="@{/classes/{id}/marks.csv(id=${room.id})}">Marks (CSV)</a>
+    </p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th class="n">Position</th><th>Student</th><th class="n" th:each="s : ${result.subjects}" th:text="${s.subject.name}">Maths</th><th class="n">Average</th><th>Grade</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${result.students}">
+            <td class="n" th:text="${r.position} ?: '-'">1</td>
+            <th scope="row"><a th:href="@{/classes/{id}/students/{s}(id=${room.id},s=${r.student.id})}" th:text="${r.student.name}">Name</a></th>
+            <td class="n" th:each="s : ${result.subjects}" th:with="mine=${r.in(s.subject).orElse(null)}">
+              <th:block th:if="${mine == null}"><span class="soft">excused</span></th:block>
+              <th:block th:if="${mine != null and mine.percent == null}"><span class="soft" th:text="${mine.missing} + ' to enter'">1 to enter</span></th:block>
+              <th:block th:if="${mine != null and mine.percent != null}"><span th:text="${mine.percent}">80.0</span> <b th:text="${mine.band.grade}">A</b></th:block>
+            </td>
+            <td class="n" th:text="${r.average} ?: '-'">80.0</td>
+            <td><b class="grade" th:if="${r.band}" th:text="${r.band.grade}">A</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h2>Subjects</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Subject</th><th class="n">Average</th><th class="n">Highest</th><th class="n">Lowest</th><th class="n" th:each="b : ${bands}" th:text="${b.grade}">A</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${result.subjects}">
+            <th scope="row" th:text="${s.subject.name}">Maths</th>
+            <td class="n" th:text="${s.average} ?: '-'"></td><td class="n" th:text="${s.highest} ?: '-'"></td><td class="n" th:text="${s.lowest} ?: '-'"></td>
+            <td class="n" th:each="g : ${s.grades}" th:text="${g.value}">1</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </th:block>
+</main>
+</body>
+</html>

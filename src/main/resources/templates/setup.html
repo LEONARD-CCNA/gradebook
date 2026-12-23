@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parts :: head('Set up')}"></head>
+<body>
+<header th:replace="~{parts :: top}"></header>
+<main>
+  <div th:replace="~{parts :: tabs('setup')}"></div>
+  <th:block th:replace="~{parts :: notes}"></th:block>
+  <div class="columns">
+    <section>
+      <h2>Subjects and tests</h2>
+      <div th:each="s : ${subjects}" class="box">
+        <h3 th:text="${s.name}">Maths</h3>
+        <ul class="list">
+          <li th:each="a : ${assessments}" th:if="${a.subjectId == s.id}">
+            <span th:text="|${a.name}, out of ${#numbers.formatDecimal(a.outOf, 1, 0)}, weight ${a.weight}|">Exam</span>
+            <th:block th:insert="~{:: remove('assessment', ${a.id}, ${s.name + ' ' + a.name}, 'Its marks go too.')}"></th:block>
+          </li>
+        </ul>
+        <form th:action="@{/classes/{id}/assessments(id=${room.id})}" method="post" class="row">
+          <input type="hidden" name="subject" th:value="${s.id}">
+          <label>Test <input name="name" maxlength="60" size="10" required></label>
+          <label>Out of <input name="outOf" type="number" min="0.01" max="1000" step="0.01" value="100" required></label>
+          <label>Weight <input name="weight" type="number" min="1" max="100" value="100" required></label>
+          <button th:aria-label="|Add a test to ${s.name}|">Add test</button>
+        </form>
+        <th:block th:insert="~{:: remove('subject', ${s.id}, ${s.name}, 'Its tests and marks go too.')}"></th:block>
+      </div>
+      <form th:action="@{/classes/{id}/subjects(id=${room.id})}" method="post" class="row">
+        <label>New subject <input name="name" maxlength="60" required></label>
+        <button>Add subject</button>
+      </form>
+    </section>
+    <section>
+      <h2 th:text="|Students (${#lists.size(students)})|">Students</h2>
+      <ul class="list box" th:unless="${students.empty}">
+        <li th:each="s : ${students}">
+          <span><span th:text="${s.name}">Name</span> <small th:text="${s.number}">1</small></span>
+          <th:block th:insert="~{:: remove('student', ${s.id}, ${s.name}, 'All their marks go too.')}"></th:block>
+        </li>
+      </ul>
+      <form th:action="@{/classes/{id}/students(id=${room.id})}" method="post" class="row">
+        <label>Number <input name="number" maxlength="20" size="8" required></label>
+        <label>Name <input name="name" maxlength="100" required></label>
+        <button>Add student</button>
+      </form>
+      <h2>Read marks from a spreadsheet</h2>
+      <form th:action="@{/classes/{id}/import(id=${room.id})}" method="post" enctype="multipart/form-data" class="stack box">
+        <p>Save it as CSV with the columns <b>number</b>, <b>name</b> and one for each test, headed like <b>Maths: Exam</b>. New students are added. An empty square changes nothing.</p>
+        <label>CSV file <input name="file" type="file" accept=".csv,text/csv" required></label>
+        <button>Read marks</button>
+      </form>
+      <h2>Start a new term</h2>
+      <form th:action="@{/classes/{id}/copy(id=${room.id})}" method="post" class="row">
+        <label>Term <input name="term" maxlength="60" required></label>
+        <button>Copy this class without its marks</button>
+      </form>
+    </section>
+  </div>
+  <th:block th:if="${false}">
+    <details th:fragment="remove(what, which, name, warning)" class="remove">
+      <summary th:aria-label="|Remove ${name}|">Remove</summary>
+      <form th:action="@{/classes/{id}/remove(id=${room.id})}" method="post">
+        <input type="hidden" name="what" th:value="${what}"><input type="hidden" name="which" th:value="${which}">
+        <span th:text="${warning}">Its marks go too.</span> <button class="danger" th:text="|Remove ${name}|">Remove</button>
+      </form>
+    </details>
+  </th:block>
+</main>
+</body>
+</html>

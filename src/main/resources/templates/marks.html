@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parts :: head(${subject.name})}"></head>
+<body>
+<header th:replace="~{parts :: top}"></header>
+<main>
+  <div th:replace="~{parts :: tabs(${subject.name})}"></div>
+  <th:block th:replace="~{parts :: notes}"></th:block>
+  <th:block th:with="columns=${assessments.?[subjectId == #root.subject.id]}">
+    <p th:if="${columns.empty or students.empty}">This subject needs a test and some students first. Add them under <a th:href="@{/classes/{id}/setup(id=${room.id})}">Set up</a>.</p>
+    <form th:unless="${columns.empty or students.empty}" th:action="@{/classes/{id}/subjects/{s}(id=${room.id},s=${subject.id})}" method="post">
+      <p class="soft">Type each mark, or x for a student who was excused. Leave a mark empty if you don't have it yet.</p>
+      <div class="scroll">
+        <table class="entry">
+          <thead><tr><th>Student</th><th th:each="a : ${columns}"><span th:text="${a.name}">Exam</span><small th:text="|out of ${#numbers.formatDecimal(a.outOf, 1, 0)}, weight ${a.weight}|">out of 100</small></th></tr></thead>
+          <tbody>
+            <tr th:each="s : ${students}">
+              <th scope="row" th:text="${s.name}">Name</th>
+              <td th:each="a : ${columns}" th:with="key=${s.id + '-' + a.id}"><input th:name="${key}" th:value="${typed[key]}" th:aria-label="|${s.name}, ${a.name}|" inputmode="decimal" autocomplete="off" maxlength="8"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><button>Save marks</button></p>
+    </form>
+  </th:block>
+</main>
+</body>
+</html>

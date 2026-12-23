@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' - gradebook'">gradebook</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header th:fragment="top">
+  <a th:href="@{/}" class="brand">gradebook</a>
+  <form th:action="@{/sign-out}" method="post"><button class="plain">Sign out</button></form>
+</header>
+<div th:fragment="tabs(here)" class="title">
+  <h1><span th:text="${room.name}">Form 2</span> <small th:text="${room.term}">Term 1</small></h1>
+  <nav>
+    <a th:href="@{/classes/{id}(id=${room.id})}" th:aria-current="${here == 'results'} ? 'page'">Results</a>
+    <a th:each="s : ${subjects}" th:href="@{/classes/{id}/subjects/{s}(id=${room.id},s=${s.id})}" th:text="${s.name}" th:aria-current="${here == s.name} ? 'page'">Maths</a>
+    <a th:href="@{/classes/{id}/setup(id=${room.id})}" th:aria-current="${here == 'setup'} ? 'page'">Set up</a>
+  </nav>
+</div>
+<th:block th:fragment="notes">
+  <p th:if="${message}" class="note" role="status" th:text="${message}"></p>
+  <p th:if="${error}" class="note bad" role="alert" th:text="${error}"></p>
+</th:block>
+</body>
+</html>

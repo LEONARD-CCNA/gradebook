@@ -1,0 +1,25 @@
+spring:
+  application.name: gradebook
+  datasource:
+    url: jdbc:h2:file:${DATA_DIR:./data}/gradebook
+    username: sa
+  sql.init.mode: always
+  servlet.multipart:
+    max-file-size: 1MB
+    max-request-size: 1MB
+server:
+  port: ${PORT:8080}
+  servlet.session:
+    timeout: 60m
+    cookie: { http-only: true, same-site: lax }
+
+gradebook:
+  username: ${GRADEBOOK_USER:teacher}
+  password: ${GRADEBOOK_PASSWORD:}
+  # The highest band first. A mark belongs to the first band it reaches.
+  bands:
+    - { grade: A, from: 80, remark: Excellent }
+    - { grade: B, from: 70, remark: Very good }
+    - { grade: C, from: 60, remark: Good }
+    - { grade: D, from: 50, remark: Pass }
+    - { grade: F, from: 0, remark: Needs more work }

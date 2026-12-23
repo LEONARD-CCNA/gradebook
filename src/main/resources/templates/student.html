@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parts :: head(${r.student.name})}"></head>
+<body>
+<header th:replace="~{parts :: top}"></header>
+<main>
+  <div th:replace="~{parts :: tabs('')}"></div>
+  <th:block th:replace="~{parts :: notes}"></th:block>
+  <h2><span th:text="${r.student.name}">Name</span> <small th:text="${r.student.number}">1</small></h2>
+  <dl class="figures" th:if="${r.average}">
+    <div><dt>Average</dt><dd th:text="${r.average} + '%'">80%</dd></div>
+    <div><dt>Grade</dt><dd th:text="${r.band.grade}">A</dd></div>
+    <div><dt>Position</dt><dd th:text="${r.position} + ' of ' + ${result.ranked}">1 of 10</dd></div>
+  </dl>
+  <p th:unless="${r.average}" th:text="${r.missing == 0} ? 'No marks count for this student yet.' : |There is no average yet, because ${r.missing} ${r.missing == 1 ? 'mark is' : 'marks are'} not in.|"></p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Subject</th><th>Marks</th><th class="n">Result</th><th>Grade</th><th class="n">Class average</th></tr></thead>
+      <tbody>
+        <tr th:each="s : ${r.subjects}">
+          <th scope="row" th:text="${s.subject.name}">Maths</th>
+          <td><span class="part" th:each="a : ${assessments}" th:if="${a.subjectId == s.subject.id}" th:with="mark=${typed[r.student.id + '-' + a.id]}" th:text="${a.name + ': ' + (mark == null ? 'not in yet' : (mark == 'x' ? 'excused' : mark + ' of ' + #numbers.formatDecimal(a.outOf, 1, 0)))}">Exam</span></td>
+          <td class="n" th:text="${s.percent} ?: '-'">80.0</td>
+          <td><b class="grade" th:if="${s.band}" th:text="${s.band.grade}">A</b></td>
+          <td class="n" th:text="${result.summary(s.subject).average} ?: '-'">70.0</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <form th:action="@{/classes/{id}/students/{s}/comment(id=${room.id},s=${r.student.id})}" method="post" class="stack">
+    <label>Comment for the report card <textarea name="comment" rows="3" maxlength="300" th:text="${r.student.comment}"></textarea></label>
+    <p class="actions"><button>Save comment</button> <a class="button second" th:href="@{/classes/{id}/students/{s}/card.pdf(id=${room.id},s=${r.student.id})}">Report card (PDF)</a></p>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parts :: head('Classes')}"></head>
+<body>
+<header th:replace="~{parts :: top}"></header>
+<main>
+  <h1>Classes</h1>
+  <th:block th:replace="~{parts :: notes}"></th:block>
+  <p th:if="${classes.empty}">There are no classes yet. Add the first one below.</p>
+  <ul class="cards">
+    <li th:each="c : ${classes}"><a th:href="@{/classes/{id}(id=${c.id})}"><strong th:text="${c.name}">Form 2</strong> <span th:text="${c.term}">Term 1</span></a></li>
+  </ul>
+  <section>
+    <h2>Add a class</h2>
+    <form th:action="@{/classes}" method="post" class="row">
+      <label>Class <input name="name" maxlength="60" required></label>
+      <label>Term <input name="term" maxlength="60" required></label>
+      <button>Add class</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>
