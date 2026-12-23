@@ -159,6 +159,9 @@ class GradebookTest {
         web.perform(post(page).with(user("teacher")).with(csrf()).param(amina + "-" + exam, "900"))
                 .andExpect(redirectedUrl(page)).andExpect(flash().attribute("error", "Nothing was saved. Amina Noor, Exam: 900 is more than 100."))
                 .andExpect(flash().attribute("typed", Matchers.hasEntry(amina + "-" + exam, "900")));
+        web.perform(get(page).with(user("teacher")).flashAttr("typed", Map.of(amina + "-" + exam, "900"))).andExpect(content().string(Matchers.containsString("value=\"900\"")));
+        book.enter(room, maths, Map.of(amina + "-" + exam, "64.5"));
+        web.perform(get(page).with(user("teacher"))).andExpect(content().string(Matchers.containsString("value=\"64.5\"")));
         web.perform(post("/classes/" + room + "/students").with(user("teacher")).with(csrf()).param("number", "001").param("name", "Someone"))
                 .andExpect(redirectedUrl("/classes/" + room + "/setup")).andExpect(flash().attribute("error", "Number 001 is already in this class."));
     }

@@ -16,7 +16,7 @@
           <tbody>
             <tr th:each="s : ${students}">
               <th scope="row" th:text="${s.name}">Name</th>
-              <td th:each="a : ${columns}" th:with="key=${s.id + '-' + a.id}"><input th:name="${key}" th:value="${typed[key]}" th:aria-label="|${s.name}, ${a.name}|" inputmode="decimal" autocomplete="off" maxlength="8"></td>
+              <td th:each="a : ${columns}" th:with="key=${s.id + '-' + a.id}"><input th:name="${key}" th:value="${typed.get(key)}" th:aria-label="|${s.name}, ${a.name}|" inputmode="decimal" autocomplete="off" maxlength="8"></td>
             </tr>
           </tbody>
         </table>

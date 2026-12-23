@@ -41,7 +41,7 @@ test('a subject and a test can be added and removed', async ({ page }) => {
   await page.getByLabel('New subject').fill('Music');
   await page.getByRole('button', { name: 'Add subject' }).click();
   const music = page.locator('.box').filter({ has: page.getByRole('heading', { name: 'Music' }) });
-  await music.getByLabel('Test').fill('Recital');
+  await music.getByRole('textbox', { name: 'Test' }).fill('Recital');
   await music.getByRole('button', { name: 'Add a test to Music' }).click();
   await expect(music).toContainText('Recital, out of 100, weight 100');
   await shot(page, 'setup');
